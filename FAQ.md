@@ -6,17 +6,17 @@
 
 ### What Python versions are supported?
 
-Python 3.10 and above on Windows x64 (64-bit), tested up to Python 3.14. The macOS source build uses Python 3.12 for the Necko helper.
+64-bit Python 3.10 and above on Windows x64, macOS arm64 and Linux x86_64, tested up to Python 3.14. On macOS the Necko helper runs on the interpreter that installed ruyijs; the Linux wheel brings its own Python 3.14 for it.
 
 ### Does it work on macOS or Linux?
 
-macOS arm64 is supported as a source build and as a `macosx_26_0_arm64` wheel. That wheel is not uploaded to PyPI; the maintainer fork release `v0.2.1` carries it together with `ruyijs-runtime-macos-arm64.zip`. See [Installation](Installation#macos-arm64) and [docs/macos.md](https://github.com/cutetailbud/ff-ruyijs/blob/main/docs/macos.md). Linux is not supported.
+Yes. Since 0.3.0 PyPI carries a `macosx_26_0_arm64` wheel (macOS 26 or later; no proxy support yet) and a `manylinux_2_39_x86_64` wheel (glibc 2.39 or later). See [Installation](Installation#macos-arm64), [docs/macos.md](https://github.com/cutetailbud/ff-ruyijs/blob/main/docs/macos.md) and [docs/linux.md](https://github.com/cutetailbud/ff-ruyijs/blob/main/docs/linux.md).
 
-The JS engine is Mozilla's official SpiderMonkey and the network stack is Mozilla's official Necko; both are built from the Firefox source tree and kept outside this repository.
+The JS engine is Mozilla's official SpiderMonkey and the network stack is Mozilla's official Necko; both are built from the official Firefox source, referenced as the `firefox/` submodule.
 
 ### Do I need to download a browser?
 
-On Windows, no. The wheel bundles the pinned SpiderMonkey + Necko runtime, and it runs offline after `pip install ruyijs`. On macOS you build the two donor trees once; `setup.py` can then make a local wheel that finds `dist/js` and `dist/necko/xpcshell` inside the package.
+No. Every wheel bundles the SpiderMonkey + Necko runtime built from the Firefox 159.0 source, and `pip install ruyijs` needs no browser. On macOS, pip also installs the Python packages of the Necko helper.
 
 ### Is there a window, a screenshot API or rendering?
 
@@ -56,9 +56,9 @@ The shell process exited while starting. The message carries its exit code and t
 
 No runtime was found. Install the platform wheel, build the runtime from source, or set `RUYIJS_SHELL` to an existing executable; the message lists the paths searched. `ruyijs shell does not exist: ...` or `RUYIJS_SHELL does not exist: ...` means the path given by `shell=` or `RUYIJS_SHELL` is wrong.
 
-### `OSError: ruyijs requires Windows x64 or macOS arm64`
+### `OSError: ruyijs requires Windows x64, macOS arm64 or Linux x86_64`
 
-The platform is not supported (for example Linux or 32-bit Windows).
+The platform is not supported (for example 32-bit Windows, Intel macOS or Linux on ARM).
 
 ### `ReentrantError`
 

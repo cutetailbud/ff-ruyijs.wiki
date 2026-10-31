@@ -15,7 +15,7 @@ from ruyijs import (Context, JSError, UNDEFINED, ReentrantError,
 Context(shell=None, timeout=10.0, environment=None, mode="default", proxy=None, tls=None)
 ```
 
-Starts one SpiderMonkey shell process and connects to it over a local frame transport (a named pipe on Windows, a Unix socket on macOS).
+Starts one SpiderMonkey shell process and connects to it over a local frame transport (a named pipe on Windows, a Unix socket on macOS and Linux).
 
 | Parameter | Default | Description |
 | --- | --- | --- |
@@ -183,7 +183,7 @@ The API log is empty unless the context was created with `mode="debug"`. It reco
 | `TimeoutError` | A pipe operation or a host callback exceeded `timeout`. The context is closed. |
 | `BrokenPipeError` | The shell exited during startup; the message carries the exit code and stderr tail. |
 | `FileNotFoundError` | The shell or the runtime cannot be found. |
-| `OSError` | `get_runtime_path()` on a platform other than Windows x64 or macOS arm64. |
+| `OSError` | `get_runtime_path()` on a platform other than Windows x64, macOS arm64 or Linux x86_64. |
 | `ValueError`, `TypeError` | Invalid arguments, values that cannot be converted, or a request larger than 16 MiB (`ruyijs request exceeds 16 MiB`). |
 
 Any other exception raised while a request is in flight (a timeout, a pipe or protocol error, a host callback that times out) closes the context and kills its process. Argument errors raised before a request is sent, including the 16 MiB check, leave the context open.
@@ -244,13 +244,13 @@ A reference is released when its Python object is garbage-collected (the release
 | --- | --- |
 | `get_runtime_path()` | Return the runtime root containing `dist` and `vendor`. `RUYIJS_SHELL` selects an existing executable and its enclosing runtime root; otherwise a source checkout's shell is preferred to the runtime bundled in the installed package. Never downloads files. |
 | `UNDEFINED` | Singleton for JavaScript `undefined`; its `repr` is `UNDEFINED`. |
-| `__version__` | Package version string (`"0.2.1"` on `main`). |
+| `__version__` | Package version string (`"0.3.0"` on `main`). |
 
 ## Environment variables read by the package
 
 | Variable | Effect |
 | --- | --- |
-| `RUYIJS_SHELL` | Path of the shell executable (`js.exe`; `js` on macOS). `Context(shell=...)` takes precedence. |
+| `RUYIJS_SHELL` | Path of the shell executable (`js.exe`; `js` on macOS and Linux). `Context(shell=...)` takes precedence. |
 | `NECKO_FIREFOX` | TLS profile used when `tls=None`. |
 | `RUYIJS_NECKO_PYTHON` | macOS only: set to the running interpreter when unset and the runtime has no bundled helper Python. |
 | `NECKO_CORE_LIBRARY` | macOS only: set when unset to `dist/necko_tls/libnecko_core.dylib`, else `dist/necko/libnecko_core.dylib`, if one exists. |

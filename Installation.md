@@ -4,11 +4,11 @@
 
 ## Requirements
 
-- **Windows x64** (64-bit). The package metadata lists Windows 10 and Windows 11.
-- **Python 3.10 or newer**, verified on Python 3.10 – 3.14.
+- **Windows x64**, **macOS arm64** (macOS 26 or later) or **Linux x86_64** (glibc 2.39 or later: Ubuntu 24.04, Debian 13, Fedora 40 and newer).
+- **64-bit Python 3.10 or newer**, verified on Python 3.10 – 3.14.
 - Nothing else. The wheel brings its own runtime: no browser download, and no third-party Python dependencies on Windows.
 
-macOS arm64 does not use the PyPI wheel (see [macOS arm64](#macos-arm64) below). Linux is not supported.
+Each platform has its own wheel on PyPI and pip picks the right one. Platform notes are under [macOS arm64](#macos-arm64) and [Linux x86_64](#linux-x86_64) below.
 
 ## Install
 
@@ -26,7 +26,7 @@ python -m pip install --upgrade ruyijs
 
 ```python
 import ruyijs
-print(ruyijs.__version__)          # 0.2.1
+print(ruyijs.__version__)          # 0.3.0
 print(ruyijs.get_runtime_path())   # runtime root that contains dist/ and vendor/
 ```
 
@@ -60,7 +60,7 @@ Local scripts run offline right after installation. The pinned archive — its n
 `Context` and `get_runtime_path()` never download anything. The shell is chosen in this order:
 
 1. `Context(shell=...)`, if given;
-2. the `RUYIJS_SHELL` environment variable — the path of an existing `js.exe` (`js` on macOS); the runtime root is two levels above it;
+2. the `RUYIJS_SHELL` environment variable — the path of an existing `js.exe` (`js` on macOS and Linux); the runtime root is two levels above it;
 3. `dist/js.exe` in a source checkout, when the package is imported from the repository's `python/` folder;
 4. the runtime bundled in the installed package (`ruyijs/_runtime`).
 
@@ -72,16 +72,15 @@ GitHub releases carry the prebuilt runtime as `ruyijs-runtime-<version>-win-amd6
 
 ## macOS arm64
 
-macOS arm64 is not served by the PyPI wheel. There are two routes, both described in [docs/macos.md](https://github.com/cutetailbud/ff-ruyijs/blob/main/docs/macos.md):
+Since 0.3.0 PyPI carries a `macosx_26_0_arm64` wheel (macOS 26 or later), built by GitHub Actions from the `firefox/` submodule. Pages load over direct HTTPS through `libnecko_core.dylib` and `libnecko_quic.dylib`. The wheel has no xpcshell, so `Context(proxy=...)` is not available on macOS yet.
 
-- **Source build** with Python 3.12 and two official Firefox donor trees kept outside the repository — see [Build from Source](Build-from-Source#macos-arm64).
-- **Fork-release wheel**: the macOS maintainer's fork release [`v0.2.1`](https://github.com/Facetomyself/ff-ruyijs/releases/tag/v0.2.1) carries a `macosx_26_0_arm64` wheel and `ruyijs-runtime-macos-arm64.zip` (`runtime.json` records that zip under `macos`). It is not on PyPI.
+The Necko helper runs on the interpreter that installed ruyijs, so the macOS wheel depends on `requests`, `brotli`, `zstandard`, `h2`, `cryptography`, `publicsuffixlist` and, before Python 3.14, `backports.zstd`. The maintainer build with an xpcshell donor, and what was verified on macOS, are in [docs/macos.md](https://github.com/cutetailbud/ff-ruyijs/blob/main/docs/macos.md).
 
-On macOS the package depends on `requests`, `brotli` and `zstandard`. Network coverage on macOS is narrower than on Windows: docs/macos.md lists what was verified (direct HTTPS over HTTP/2, the HTTP/1.1 and HTTP/3 paths) and what was not (the proxy path, for example, was not retested).
+## Linux x86_64
 
-## Linux
+Since 0.3.0 PyPI carries a `manylinux_2_39_x86_64` wheel (glibc 2.39 or later), contributed by [@Starktomy](https://github.com/Starktomy) in #5. It bundles the libraries it links except glibc, and a private Python 3.14 for the Necko helper (NSS 3.131, Neqo for HTTP/3). Text is drawn with the fonts installed on the machine through fontconfig, so canvas text differs from Windows unless the same fonts are present. See [docs/linux.md](https://github.com/cutetailbud/ff-ruyijs/blob/main/docs/linux.md).
 
-Not supported. On any platform other than Windows x64 and macOS arm64, `get_runtime_path()` raises `OSError: ruyijs requires Windows x64 or macOS arm64`.
+On any other platform `get_runtime_path()` raises `OSError: ruyijs requires Windows x64, macOS arm64 or Linux x86_64`.
 
 ---
 

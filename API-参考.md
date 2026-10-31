@@ -15,7 +15,7 @@ from ruyijs import (Context, JSError, UNDEFINED, ReentrantError,
 Context(shell=None, timeout=10.0, environment=None, mode="default", proxy=None, tls=None)
 ```
 
-启动一个 SpiderMonkey 外壳进程，并通过本机帧传输与它连接（Windows 上是命名管道，macOS 上是 Unix socket）。
+启动一个 SpiderMonkey 外壳进程，并通过本机帧传输与它连接（Windows 上是命名管道，macOS 和 Linux 上是 Unix socket）。
 
 | 参数 | 默认值 | 说明 |
 | --- | --- | --- |
@@ -183,7 +183,7 @@ Cookie 字符串以 Latin-1 映射 jar 中的字节，不丢失任何字节。�
 | `TimeoutError` | 管道操作或宿主回调超过 `timeout`。上下文随之关闭。 |
 | `BrokenPipeError` | 外壳在启动阶段退出；消息中带退出码和 stderr 末尾。 |
 | `FileNotFoundError` | 找不到外壳或运行时。 |
-| `OSError` | 在 Windows x64 与 macOS arm64 以外的平台上调用 `get_runtime_path()`。 |
+| `OSError` | 在 Windows x64、macOS arm64 与 Linux x86_64 以外的平台上调用 `get_runtime_path()`。 |
 | `ValueError`、`TypeError` | 参数非法、值无法转换，或单个请求超过 16 MiB（`ruyijs request exceeds 16 MiB`）。 |
 
 请求进行中发生的其他异常（超时、管道或协议错误、宿主回调超时）都会关闭上下文并结束其进程。请求发出前的参数错误（包括 16 MiB 检查）不会关闭上下文。
@@ -244,13 +244,13 @@ Python 对象被垃圾回收时释放对应引用（释放请求随下一次调�
 | --- | --- |
 | `get_runtime_path()` | 返回包含 `dist` 和 `vendor` 的运行时根目录。`RUYIJS_SHELL` 指定一个已存在的可执行文件及其所在的运行时根目录；否则优先使用源码目录的外壳，其次是已安装包内置的运行时。从不下载文件。 |
 | `UNDEFINED` | 表示 JavaScript `undefined` 的单例，`repr` 为 `UNDEFINED`。 |
-| `__version__` | 包版本字符串（`main` 上为 `"0.2.1"`）。 |
+| `__version__` | 包版本字符串（`main` 上为 `"0.3.0"`）。 |
 
 ## 包会读取的环境变量
 
 | 变量 | 作用 |
 | --- | --- |
-| `RUYIJS_SHELL` | 外壳可执行文件的路径（`js.exe`；macOS 上为 `js`）。`Context(shell=...)` 优先。 |
+| `RUYIJS_SHELL` | 外壳可执行文件的路径（`js.exe`；macOS 和 Linux 上为 `js`）。`Context(shell=...)` 优先。 |
 | `NECKO_FIREFOX` | `tls=None` 时使用的 TLS 配置版本。 |
 | `RUYIJS_NECKO_PYTHON` | 仅 macOS：未设置且运行时没有内置 helper Python 时，设为当前解释器。 |
 | `NECKO_CORE_LIBRARY` | 仅 macOS：未设置时，按 `dist/necko_tls/libnecko_core.dylib`、`dist/necko/libnecko_core.dylib` 的顺序取存在的那一个。 |

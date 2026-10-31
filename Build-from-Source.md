@@ -2,7 +2,7 @@
 
 # Build from Source
 
-Most users never need this: on Windows, `pip install ruyijs` already contains the runtime. Build from source when you change the C++ under `src/`, or on macOS arm64. The authoritative build notes are [tools/README.md](https://github.com/cutetailbud/ff-ruyijs/blob/main/tools/README.md) (Windows, in Chinese) and [docs/macos.md](https://github.com/cutetailbud/ff-ruyijs/blob/main/docs/macos.md) (macOS).
+Most users never need this: `pip install ruyijs` already contains the runtime on Windows x64, macOS arm64 and Linux x86_64. Build from source when you change the C++ under `src/`. The authoritative build notes are [tools/README.md](https://github.com/cutetailbud/ff-ruyijs/blob/main/tools/README.md) (Windows, in Chinese), [docs/macos.md](https://github.com/cutetailbud/ff-ruyijs/blob/main/docs/macos.md) (macOS) and [docs/linux.md](https://github.com/cutetailbud/ff-ruyijs/blob/main/docs/linux.md) (Linux).
 
 ## What gets built, and from where
 
@@ -17,6 +17,30 @@ Both the engine and Necko can be compiled from the official Firefox source.
 
 - `pip install ruyijs` — the wheel bundles the same runtime.
 - Or download `ruyijs-runtime-<version>-win-amd64.zip` from a GitHub release (`dist/js.exe`, runtime libraries, Necko). Unzip it and set `RUYIJS_SHELL=<unzip-dir>\dist\js.exe`, or place it at the repository root (giving `dist/js.exe` and `vendor/necko-derived`); `python/ruyijs` finds it automatically.
+
+## The `firefox/` submodule and the CI scripts
+
+Since 0.3.0 the repository references the official Firefox source as the `firefox/` submodule (`mozilla-firefox/firefox` at `FIREFOX_159_0_RELEASE`), and GitHub Actions builds every PyPI wheel from it ([`.github/workflows/wheels.yml`](https://github.com/cutetailbud/ff-ruyijs/blob/main/.github/workflows/wheels.yml)). The scripts those workflows run are the shortest way to a local build:
+
+```sh
+git clone --recurse-submodules https://github.com/cutetailbud/ff-ruyijs
+cd ff-ruyijs
+```
+
+**Windows x64** (in a MozillaBuild shell) and **macOS arm64** (with Python 3.12 first on PATH):
+
+```sh
+bash ci/firefox/build.sh js         # SpiderMonkey -> obj/js
+bash ci/firefox/build.sh browser    # only Skia, NSS/NSPR and mozglue -> obj/firefox-parts
+bash ci/firefox/build.sh toolchain  # the clang tools/build.py links with
+python tools/build.py --donor-obj obj/js --toolchain-bin "$HOME/.mozbuild/clang/bin" --firefox-gfx-obj obj/firefox-parts
+```
+
+Windows then assembles the runtime archive (`python ci/package/runtime.py`) and builds the wheel with `RUYIJS_BUILD_RUNTIME_ARCHIVE` pointing at it. macOS also links `libnecko_core.dylib` (`tools/build.py --necko-core-only --firefox-gfx-obj obj/firefox-parts`) and `libnecko_quic.dylib` (`tools/build_necko_quic.py library`) before `pip wheel .`. Every step, with its environment, is in `build-windows.yml` and `build-macos.yml`.
+
+**Linux x86_64** (Ubuntu 24.04): run `ci/linux/build.sh deps`, `donor`, `shell`, `necko`, `wheel` and `test` in that order; see [docs/linux.md](https://github.com/cutetailbud/ff-ruyijs/blob/main/docs/linux.md).
+
+The manual steps below build the same parts from a full Firefox tree. They also give you the `firefox.exe` that pixel comparisons use as the reference, and the xpcshell that proxies need on macOS.
 
 ## Windows x64
 

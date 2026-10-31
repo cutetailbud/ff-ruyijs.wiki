@@ -21,25 +21,25 @@ with Context() as context:
 
 ## English pages
 
-- [Installation](Installation) — requirements, `pip install`, what the wheel bundles, macOS
+- [Installation](Installation) — requirements, `pip install`, what the wheel bundles, macOS and Linux
 - [Quick Start](Quick-Start) — eval, the Python bridge, pages, navigation, the event loop
 - [API Reference](API-Reference) — `Context` and every public method, exceptions, value types
 - [Fingerprint and Environment](Fingerprint-and-Environment) — profiles, clock, trusted input, replay
 - [Network and TLS](Network-and-TLS) — Necko, proxies, Firefox 100–159 TLS profiles, offline resources, cookies
 - [Examples](Examples) — the Akamai, DataDome and CreepJS examples
-- [Build from Source](Build-from-Source) — Windows `tools/build.py`, macOS arm64
+- [Build from Source](Build-from-Source) — the `firefox/` submodule and CI scripts, Windows, macOS, Linux
 - [FAQ](FAQ) — common questions and troubleshooting
 - [Contributing and License](Contributing-and-License) — PR checklist, AGPL-3.0 or commercial license, contact
 
 ## 中文页面
 
-- [安装](安装) — 系统要求、`pip install`、wheel 内置内容、macOS
+- [安装](安装) — 系统要求、`pip install`、wheel 内置内容、macOS 和 Linux
 - [快速开始](快速开始) — eval、Python 互通、加载页面、导航、事件循环
 - [API 参考](API-参考) — `Context` 及全部公开方法、异常、值类型
 - [指纹与环境](指纹与环境) — profile、时钟、可信输入、回放
 - [网络与 TLS](网络与-TLS) — Necko、代理、Firefox 100–159 TLS 配置、离线资源、Cookie
 - [示例](示例) — Akamai、DataDome、CreepJS 三个示例
-- [从源码构建](从源码构建) — Windows `tools/build.py`、macOS arm64
+- [从源码构建](从源码构建) — `firefox/` 子模块和 CI 脚本、Windows、macOS、Linux
 - [常见问题](常见问题) — 常见问题与故障排查
 - [贡献与许可](贡献与许可) — PR 清单、AGPL-3.0 或商业授权、联系方式
 
