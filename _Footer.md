@@ -1,0 +1,1 @@
+ruyiJS · [GitHub](https://github.com/cutetailbud/ff-ruyijs) · [PyPI](https://pypi.org/project/ruyijs/) · [LinuxDO](https://linux.do/t/topic/3078486) · License: [AGPL-3.0-only](https://github.com/cutetailbud/ff-ruyijs/blob/main/LICENSE) or [commercial](https://github.com/cutetailbud/ff-ruyijs/blob/main/COMMERCIAL-LICENSE.md)
